@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Attendance System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        h1 { text-align: center; color: #333; }
+        .section { margin: 20px 0; padding: 15px; background: #f9f9f9; border-radius: 5px; }
+        form { display: flex; flex-direction: column; }
+        input, button, select { margin: 5px 0; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background: #45a049; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table, th, td { border: 1px solid #ddd; }
+        th, td { padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .flash { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background: #dff0d8; color: #3c763d; border: 1px solid #d6e9c6; }
+        .error { background: #f2dede; color: #a94442; border: 1px solid #ebccd1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Simple Attendance System</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash {% if 'error' in messages[0] %}error{% else %}success{% endif %}">
+                    {% for message in messages %}
+                        {{ message }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="section">
+            <h2>Mark Attendance</h2>
+            <form action="/capture" method="post" enctype="multipart/form-data">
+                <input type="file" name="file" accept="image/*" capture="camera" required>
+                <button type="submit">Take Picture</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <h2>Add New Student</h2>
+            <form action="/add_student" method="post">
+                <input type="text" name="student_id" placeholder="Student ID" required>
+                <input type="text" name="first_name" placeholder="First Name" required>
+                <input type="text" name="last_name" placeholder="Last Name" required>
+                <input type="email" name="email" placeholder="Email">
+                <button type="submit">Add Student</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <h2>Manual Attendance</h2>
+            <form action="/mark_attendance" method="post">
+                <select name="student_id" required>
+                    <option value="">Select Student</option>
+                    {% for student in students %}
+                    <option value="{{ student[0] }}">{{ student[1] }} {{ student[2] }} ({{ student[0] }})</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Mark Attendance</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <h2>Today's Attendance ({{ today_attendance|length }} records)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in today_attendance %}
+                    <tr>
+                        <td>{{ record[0] }}</td>
+                        <td>{{ record[1] }} {{ record[2] }}</td>
+                        <td>{{ record[3] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
